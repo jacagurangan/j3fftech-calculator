@@ -12,6 +12,7 @@ A responsive calculator personal project for JeffTechSolutions. Built with PHP-c
 - Percentage and sign toggle
 - Copy result
 - Responsive layout
+- Dark and light themes
 - Arithmetic parser uses a restricted recursive-descent parser instead of `eval()`
 
 ## Run on XAMPP
