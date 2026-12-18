@@ -11,7 +11,6 @@ A responsive calculator personal project for JeffTechSolutions. Built with PHP-c
 - Memory controls: MC, MR, M+, M-
 - Percentage and sign toggle
 - Copy result
-- Dark and light themes
 - Responsive layout
 - Arithmetic parser uses a restricted recursive-descent parser instead of `eval()`
 
