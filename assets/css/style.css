@@ -1,0 +1,769 @@
+
+/* ========================================
+   1. CSS VARIABLES
+======================================== */
+
+:root {
+    --bg: #090e0b;
+    --surface: #111a14;
+    --surface-2: #17231b;
+    --surface-3: #1d2c22;
+    --line: #293a2f;
+
+    --text: #edf5ef;
+    --muted: #9aada0;
+
+    --accent: #39d98a;
+    --accent-dark: #123d29;
+
+    --danger: #ff7777;
+    --shadow: 0 22px 60px rgba(0, 0, 0, .24);
+}
+
+/* Light Theme */
+
+body.light-theme {
+    --bg: #f2f6f3;
+    --surface: #ffffff;
+    --surface-2: #f3f7f4;
+    --surface-3: #e8f0eb;
+    --line: #d8e3db;
+
+    --text: #17231b;
+    --muted: #65766b;
+
+    --accent: #159b5b;
+    --accent-dark: #dff5e9;
+
+    --danger: #d33d3d;
+    --shadow: 0 18px 45px rgba(20, 50, 30, .08);
+}
+
+
+/* ========================================
+   2. GLOBAL STYLES
+======================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    background: var(--bg);
+    color: var(--text);
+
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+    transition: background .2s, color .2s;
+}
+
+button {
+    font: inherit;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.app-shell {
+    width: min(1120px, calc(100% - 40px));
+    margin: 0 auto;
+}
+
+.accent {
+    color: var(--accent);
+}
+
+
+/* ========================================
+   3. NAVBAR / BRANDING
+======================================== */
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    min-height: 90px;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 20px;
+
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+}
+
+/* BRAND SECTION */
+.brand-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    flex-shrink: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: flex-start;
+    text-decoration: none;
+}
+
+.brand-logo {
+    display: block;
+    width: auto;
+    height: 42px;
+    max-width: 220px;
+    object-fit: contain;
+    object-position: left center;
+}
+
+.brand-title {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    margin-top: -6px;
+    padding-left: 8px;
+    text-align: left;
+}
+
+.brand-title h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    line-height: 1.2;
+    text-align: left;
+}
+/* Header Actions */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.icon-button {
+    width: 40px;
+    height: 40px;
+
+    border: 1px solid var(--line);
+    border-radius: 12px;
+
+    background: var(--surface);
+    color: var(--text);
+
+    cursor: pointer;
+    font-size: 20px;
+}
+
+
+/* ========================================
+   4. PAGE HEADING
+======================================== */
+
+.page-heading {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 24px;
+
+    padding: 18px 0 22px;
+}
+
+.eyebrow {
+    margin: 0 0 9px;
+
+    color: var(--accent);
+
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.7px;
+}
+
+h1 {
+    margin: 0;
+
+    font-size: clamp(30px, 5vw, 44px);
+    letter-spacing: -1.8px;
+}
+
+.subtitle {
+    margin: 10px 0 0;
+
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* ========================================
+   5. CALCULATOR MODE SWITCH
+======================================== */
+
+.mode-switch {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    padding: 4px;
+
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.mode-button {
+    padding: 10px 15px;
+
+    border: 0;
+    border-radius: 10px;
+
+    color: var(--muted);
+    background: transparent;
+
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.mode-button.active {
+    color: #062313;
+    background: var(--accent);
+}
+
+
+/* ========================================
+   6. MAIN CALCULATOR LAYOUT
+======================================== */
+
+.calculator-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(270px, .8fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.calculator-card,
+.history-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+}
+
+.calculator-card {
+    padding: 20px;
+}
+
+
+/* ========================================
+   7. CALCULATOR DISPLAY
+======================================== */
+
+.display-panel {
+    min-height: 142px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+
+    padding: 18px;
+
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+
+    overflow: hidden;
+}
+
+.display-topline {
+    display: flex;
+    justify-content: space-between;
+
+    color: var(--muted);
+
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+.memory-indicator {
+    color: var(--accent);
+}
+
+.expression {
+    min-height: 23px;
+    margin-top: 14px;
+
+    color: var(--muted);
+    text-align: right;
+    font-size: 14px;
+
+    overflow-wrap: anywhere;
+}
+
+.display {
+    margin-top: 2px;
+
+    text-align: right;
+
+    font-size: clamp(34px, 6vw, 48px);
+    font-weight: 750;
+    letter-spacing: -1.5px;
+
+    overflow-wrap: anywhere;
+}
+
+.status-message {
+    min-height: 15px;
+    margin-top: 6px;
+
+    color: var(--muted);
+    text-align: right;
+    font-size: 10px;
+}
+
+
+/* ========================================
+   8. MOBILE VIEW NAVIGATION
+======================================== */
+
+.mobile-view-switch {
+    display: none;
+}
+
+.mobile-view-button {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 0;
+    border-radius: 9px;
+
+    background: transparent;
+    color: var(--muted);
+
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.mobile-view-button.active {
+    color: var(--accent);
+}
+
+
+/* ========================================
+   9. CALCULATOR BUTTONS
+======================================== */
+
+.memory-row,
+.scientific-keys,
+.keypad {
+    display: grid;
+    gap: 9px;
+    margin-top: 13px;
+}
+
+.memory-row {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.scientific-keys {
+    grid-template-columns: repeat(6, 1fr);
+}
+
+.keypad {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.key {
+    min-height: 57px;
+
+    border: 1px solid var(--line);
+    border-radius: 13px;
+
+    background: var(--surface-2);
+    color: var(--text);
+
+    cursor: pointer;
+
+    font-size: 17px;
+    font-weight: 650;
+
+    transition: transform .12s, background .12s, border-color .12s;
+}
+
+.key:hover {
+    background: var(--surface-3);
+    border-color: var(--accent);
+}
+
+.key:active {
+    transform: scale(.97);
+}
+
+/* Key Variations */
+
+.key-small {
+    min-height: 37px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.key-function {
+    min-height: 42px;
+    color: var(--accent);
+    font-size: 12px;
+}
+
+.key-utility {
+    color: var(--accent);
+    background: var(--accent-dark);
+}
+
+.key-operator {
+    color: var(--accent);
+    font-size: 21px;
+}
+
+.key-equals {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #062313;
+    font-size: 23px;
+}
+
+
+/* ========================================
+   10. CALCULATOR FOOTER
+======================================== */
+
+.calculator-footer {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    margin-top: 15px;
+
+    color: var(--muted);
+    font-size: 10px;
+}
+
+kbd {
+    padding: 3px 5px;
+
+    border: 1px solid var(--line);
+    border-radius: 5px;
+
+    color: var(--text);
+    font: inherit;
+}
+
+.text-button {
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+
+    cursor: pointer;
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+#copyResult {
+    margin-left: auto;
+}
+
+
+/* ========================================
+   11. CALCULATION HISTORY
+======================================== */
+
+.history-card {
+    min-height: 300px;
+    padding: 20px;
+}
+
+.history-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+h2 {
+    margin: 0;
+
+    font-size: 22px;
+    letter-spacing: -.7px;
+}
+
+.danger-text {
+    color: var(--danger);
+}
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    margin-top: 20px;
+}
+
+.empty-history {
+    padding: 25px 8px;
+
+    color: var(--muted);
+    text-align: center;
+    font-size: 12px;
+}
+
+.history-item {
+    width: 100%;
+    padding: 12px;
+
+    border: 1px solid var(--line);
+    border-radius: 12px;
+
+    background: var(--surface-2);
+    color: var(--text);
+
+    text-align: left;
+    cursor: pointer;
+}
+
+.history-equation {
+    display: block;
+
+    color: var(--muted);
+    font-size: 11px;
+
+    overflow-wrap: anywhere;
+}
+
+.history-result {
+    display: block;
+    margin-top: 5px;
+
+    color: var(--accent);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.history-note {
+    margin-top: 20px;
+
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+
+/* ========================================
+   12. PAGE FOOTER
+======================================== */
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    margin: 35px 0 24px;
+    padding-top: 18px;
+
+    border-top: 1px solid var(--line);
+
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.footer a:hover {
+    text-decoration: underline;
+}
+
+
+/* ========================================
+   13. RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 760px) {
+
+    .topbar {
+        min-height: 80px;
+        gap: 12px;
+    }
+
+    .brand-logo {
+        height: 38px;
+        max-width: 160px;
+    }
+
+    .brand-title h1 {
+        font-size: 17px;
+    }
+
+    .mode-button {
+        padding: 9px 12px;
+    }
+
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 18px 0 22px;
+    }
+
+    .calculator-layout {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    /* Mobile navigation */
+
+    .mobile-view-switch {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+
+        margin-top: 18px;
+        padding: 10px 4px;
+
+        border-bottom: 1px solid var(--line);
+    }
+
+    /* Hide desktop history by default */
+
+    .history-card {
+        display: none;
+    }
+
+    /* History screen */
+
+    body.mobile-history-active .calculator-card {
+        padding-bottom: 0;
+    }
+
+    body.mobile-history-active .memory-row,
+    body.mobile-history-active .scientific-keys,
+    body.mobile-history-active .keypad,
+    body.mobile-history-active .calculator-footer {
+        display: none;
+    }
+
+    body.mobile-history-active .history-card {
+        display: block;
+        grid-column: 1 / -1;
+
+        min-height: 350px;
+        margin-top: 0;
+
+        padding: 18px 4px;
+
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+
+        background: transparent;
+    }
+
+    body.mobile-history-active .history-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    body.mobile-history-active .history-list {
+        margin-top: 18px;
+    }
+
+    body.mobile-history-active .history-item {
+        background: var(--surface-2);
+    }
+
+    body.mobile-history-active .history-note {
+        margin-top: 18px;
+    }
+
+    .history-card {
+        min-height: 180px;
+    }
+}
+
+
+/* ========================================
+   14. SMALL MOBILE SCREENS
+======================================== */
+
+@media (max-width: 420px) {
+
+    .app-shell {
+        width: min(100% - 22px, 1120px);
+    }
+
+    .topbar {
+        min-height: 75px;
+        gap: 8px;
+    }
+
+    .brand-logo {
+        height: 35px;
+        max-width: 145px;
+    }
+
+    .brand-title h1 {
+        font-size: 16px;
+    }
+
+    .mode-switch {
+        gap: 2px;
+        padding: 3px;
+    }
+
+    .mode-button {
+        padding: 8px 9px;
+        font-size: 11px;
+    }
+
+    .calculator-card,
+    .history-card {
+        padding: 13px;
+        border-radius: 17px;
+    }
+
+    .key {
+        min-height: 52px;
+    }
+
+    .scientific-keys {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .calculator-footer {
+        flex-wrap: wrap;
+    }
+
+    body.mobile-history-active .history-card {
+        padding: 15px 4px;
+        border-radius: 0;
+    }
+}
