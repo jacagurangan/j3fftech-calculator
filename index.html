@@ -6,12 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta name="description"
-        content="J3FFTECH Smart Calculator - a responsive calculator with scientific functions and calculation history.">
+        content="J3FFTECH Smart Calculator - a responsive calculator with scientific functions, a measurement and money converter and calculation history.">
 
     <title>Smart Calculator | J3FFTECH</title>
 
-    <link rel="icon" type="image/png" href="assets/images/favicon.png">
-    <link rel="apple-touch-icon" href="assets/images/favicon.png">
+    <link rel="icon" type="image/webp" href="assets/images/j3fftech-favicon.webp">
+    <link rel="apple-touch-icon" href="assets/images/j3fftech-favicon.webp">
 
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -24,8 +24,11 @@
         <header class="topbar">
 
             <div class="brand-section">
-                <a class="brand" href="index.html" aria-label="J3FFTECH home">
-                    <img src="assets/images/horizontal_logo_noBG.png" alt="J3FFTECH" class="brand-logo">
+                <a class="brand" href="index.html" aria-label="J3FFTECH Smart Calculator. Simple. Reliable. Secure.">
+                    <img src="assets/images/j3fftech-logo.webp"
+                        srcset="assets/images/j3fftech-logo.webp 680w, assets/images/j3fftech-logo-large.webp 1020w"
+                        sizes="(max-width: 420px) 62vw, (max-width: 760px) 260px, 340px" alt="J3FFTECH. Simple. Reliable. Secure."
+                        width="680" height="217" class="brand-logo">
                 </a>
 
                 <div class="brand-title">
@@ -34,8 +37,9 @@
             </div>
 
             <div class="mode-switch" role="group" aria-label="Calculator mode">
-                <button class="mode-button active" data-mode="basic" type="button">Basic</button>
-                <button class="mode-button" data-mode="scientific" type="button">Scientific</button>
+                <button class="mode-button active" data-mode="basic" type="button" aria-pressed="true">Basic</button>
+                <button class="mode-button" data-mode="scientific" type="button" aria-pressed="false">Scientific</button>
+                <button class="mode-button" data-mode="converter" type="button" aria-pressed="false">Converter</button>
             </div>
 
         </header>
@@ -46,7 +50,7 @@
 
 
         <!-- CALCULATOR AND HISTORY -->
-        <section class="calculator-layout">
+        <section class="calculator-layout" id="calculatorLayout">
 
             <!-- CALCULATOR -->
             <section class="calculator-card" aria-label="Calculator">
@@ -73,14 +77,14 @@
                 <!-- MOBILE NAVIGATION -->
                 <div class="mobile-view-switch">
 
-                    <button class="mobile-view-button active" data-mobile-view="calculator" type="button"
+                    <button class="mobile-view-button active" data-mobile-view="calculator" type="button" aria-pressed="true"
                         aria-label="Calculator view" title="Calculator">
 
                         ▦
 
                     </button>
 
-                    <button class="mobile-view-button" data-mobile-view="history" type="button"
+                    <button class="mobile-view-button" data-mobile-view="history" type="button" aria-pressed="false"
                         aria-label="History view" title="History">
 
                         ◷
@@ -109,7 +113,7 @@
                     <button class="key key-function" data-function="tan" type="button">tan</button>
                     <button class="key key-function" data-function="log" type="button">log</button>
                     <button class="key key-function" data-function="ln" type="button">ln</button>
-                    <button class="key key-function" data-function="sqrt" type="button">√</button>
+                    <button class="key key-function" data-function="sqrt" type="button" aria-label="Square root">√</button>
 
                     <button class="key key-function" data-function="square" type="button">x²</button>
                     <button class="key key-function" data-function="cube" type="button">x³</button>
@@ -125,7 +129,7 @@
                 <div class="keypad">
 
                     <button class="key key-utility" data-action="clear" type="button">AC</button>
-                    <button class="key key-utility" data-action="backspace" type="button">⌫</button>
+                    <button class="key key-utility" data-action="backspace" type="button" aria-label="Backspace">⌫</button>
                     <button class="key key-utility" data-action="percent" type="button">%</button>
                     <button class="key key-operator" data-operator="÷" type="button">÷</button>
 
@@ -144,7 +148,7 @@
                     <button class="key" data-number="3" type="button">3</button>
                     <button class="key key-operator" data-operator="+" type="button">+</button>
 
-                    <button class="key key-utility" data-action="sign" type="button">+/−</button>
+                    <button class="key key-utility" data-action="sign" type="button" aria-label="Change sign">+/−</button>
                     <button class="key" data-number="0" type="button">0</button>
                     <button class="key" data-action="decimal" type="button">.</button>
                     <button class="key key-equals" data-action="equals" type="button">=</button>
@@ -172,10 +176,7 @@
 
                 <div class="history-heading">
 
-                    <div>
-                        <p class="eyebrow">YOUR RECENT WORK</p>
-                        <h2>History</h2>
-                    </div>
+                    <h2>History</h2>
 
                     <button class="text-button danger-text" id="clearHistory" type="button">
                         Clear
@@ -183,13 +184,13 @@
 
                 </div>
 
-                <div id="historyList" class="history-list">
-
-                    <p class="empty-history">
-                        Your calculations will appear here.
-                    </p>
-
+                <div id="emptyHistory" class="empty-history">
+                    <span class="empty-history-icon" aria-hidden="true">◷</span>
+                    <p class="empty-history-title">No calculations yet</p>
+                    <p>Your results will appear here. Select one to use it again.</p>
                 </div>
+
+                <div id="historyList" class="history-list"></div>
 
                 <p class="history-note">
                     History is saved in this browser on this device.
@@ -200,15 +201,114 @@
         </section>
 
 
+        <!-- CONVERTER -->
+        <section class="converter" id="converter" aria-label="Converter" hidden>
+
+            <div class="mode-switch converter-switch" role="group" aria-label="Converter type">
+                <button class="mode-button active" data-converter="measurements" type="button" aria-pressed="true">Measurements</button>
+                <button class="mode-button" data-converter="money" type="button" aria-pressed="false">Money</button>
+            </div>
+
+
+            <!-- MEASUREMENTS -->
+            <section class="calculator-card" id="measurements" aria-label="Measurements">
+
+                <select id="converterCategory" class="category-select" aria-label="Category"></select>
+
+                <p class="rate" aria-live="polite" aria-atomic="true">
+                    <span id="converterRateFrom" class="rate-from"></span>
+                    <span id="converterRateTo" class="rate-to"></span>
+                </p>
+
+                <div class="conversion-rows">
+
+                    <div class="conversion-row">
+                        <input id="converterValueFrom" type="text" inputmode="decimal" value="1" maxlength="30"
+                            autocomplete="off" aria-label="From value" aria-describedby="converterStatus">
+                        <select id="converterFrom" aria-label="From unit"></select>
+                    </div>
+
+                    <button class="key key-utility key-swap" id="swapUnits" type="button" aria-label="Swap units" title="Swap units">
+                        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4" /></svg>
+                    </button>
+
+                    <div class="conversion-row">
+                        <input id="converterValueTo" type="text" inputmode="decimal" maxlength="30"
+                            autocomplete="off" aria-label="To value" aria-describedby="converterStatus">
+                        <select id="converterTo" aria-label="To unit"></select>
+                    </div>
+
+                </div>
+
+                <p id="converterStatus" class="conversion-status" role="status"></p>
+
+                <div class="converter-actions">
+                    <button class="key key-action" id="clearConversion" type="button">Clear</button>
+                    <button class="key key-equals key-action" id="copyConversion" type="button">Copy result</button>
+                </div>
+
+                <p id="converterNote" class="converter-note" hidden></p>
+
+            </section>
+
+
+            <!-- MONEY -->
+            <section class="calculator-card" id="money" aria-label="Money" hidden>
+
+                <p class="rate" aria-live="polite" aria-atomic="true">
+                    <span id="currencyRateFrom" class="rate-from"></span>
+                    <span id="currencyRateTo" class="rate-to"></span>
+                </p>
+
+                <p id="ratesStatus" class="converter-note" role="status"></p>
+                <p class="converter-note"><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+
+                <div class="conversion-rows">
+
+                    <div class="conversion-row">
+                        <input id="currencyValueFrom" type="text" inputmode="decimal" value="1000" maxlength="30"
+                            autocomplete="off" aria-label="From value" aria-describedby="currencyStatus">
+                        <div class="picker">
+                            <input id="currencyFrom" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                                aria-controls="currencyFromList" aria-label="From currency" autocomplete="off" spellcheck="false">
+                            <ul id="currencyFromList" class="picker-list" role="listbox" aria-label="Currencies" hidden></ul>
+                        </div>
+                    </div>
+
+                    <button class="key key-utility key-swap" id="swapCurrencies" type="button" aria-label="Swap currencies" title="Swap currencies">
+                        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4" /></svg>
+                    </button>
+
+                    <div class="conversion-row">
+                        <input id="currencyValueTo" type="text" inputmode="decimal" maxlength="30"
+                            autocomplete="off" aria-label="To value" aria-describedby="currencyStatus">
+                        <div class="picker">
+                            <input id="currencyTo" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                                aria-controls="currencyToList" aria-label="To currency" autocomplete="off" spellcheck="false">
+                            <ul id="currencyToList" class="picker-list" role="listbox" aria-label="Currencies" hidden></ul>
+                        </div>
+                    </div>
+
+                </div>
+
+                <p id="currencyStatus" class="conversion-status" role="status"></p>
+
+                <div class="converter-actions">
+                    <button class="key key-action" id="clearCurrency" type="button">Clear</button>
+                    <button class="key key-equals key-action" id="copyCurrency" type="button">Copy result</button>
+                </div>
+
+                <p class="converter-note">Exchange rates are indicative. Actual bank and remittance rates may differ.</p>
+
+            </section>
+
+        </section>
+
+
         <!-- FOOTER -->
         <footer class="footer">
 
-            <span>
-                Developed by:
-                <a href="https://www.j3fftech.com" target="_self">
-                    www.j3fftech.com
-                </a>
-            </span>
+            <p class="attribution">Developed by: <a href="https://www.j3fftech.com" target="_blank" rel="noopener noreferrer">J3FFTECH<span class="visually-hidden"> (opens in a new tab)</span></a></p>
 
             <span>© 2026 Smart Calculator. All rights reserved.</span>
 
@@ -217,6 +317,8 @@
     </main>
 
     <script src="assets/js/calculator.js"></script>
+    <script src="assets/js/converter.js"></script>
+    <script src="assets/js/currency.js"></script>
 
 </body>
 

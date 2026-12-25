@@ -10,7 +10,11 @@
     const expression = document.getElementById("expression");
     const statusMessage = document.getElementById("statusMessage");
     const historyList = document.getElementById("historyList");
+    const emptyHistory = document.getElementById("emptyHistory");
+    const clearHistoryButton = document.getElementById("clearHistory");
     const scientificKeys = document.getElementById("scientificKeys");
+    const calculatorLayout = document.getElementById("calculatorLayout");
+    const converter = document.getElementById("converter");
     const modeLabel = document.getElementById("modeLabel");
     const memoryIndicator = document.getElementById("memoryIndicator");
 
@@ -24,7 +28,8 @@
     let current = "0";
     let storedExpression = "";
     let justCalculated = false;
-    let memory = 0;
+    const emptySum = { value: 0, error: 0 };
+    let memory = emptySum;
     let mode = "basic";
     let history = loadHistory();
 
@@ -39,7 +44,14 @@
                 localStorage.getItem("smartCalculatorHistory") || "[]"
             );
 
-            return Array.isArray(saved) ? saved : [];
+            // Stored data can be changed outside the calculator, so use only complete entries.
+            return Array.isArray(saved)
+                ? saved.filter(item =>
+                    typeof item?.equation === "string" &&
+                    typeof item?.result === "string" &&
+                    /^-?\d+(\.\d+)?(e[+-]\d+)?$/.test(item.result)
+                ).slice(0, 30)
+                : [];
 
         } catch (_) {
             return [];
@@ -54,7 +66,7 @@
             );
 
         } catch (_) {
-            setStatus("Browser storage is unavailable.");
+            setStatus("Browser storage is unavailable.", true);
         }
     }
 
@@ -63,14 +75,23 @@
        4. DISPLAY FUNCTIONS
     ======================================== */
 
-    function setStatus(message) {
+    function setStatus(message, isError = false) {
         statusMessage.textContent = message;
+        statusMessage.classList.toggle("is-error", isError);
+    }
+
+    // Adds spaces around the operators. A minus sign before a number stays attached to it.
+    function formatExpression(text) {
+        return text
+            .replace(/(^|[^e(])([+−×÷])/g, "$1 $2 ")
+            .replace(/\s+/g, " ")
+            .trim();
     }
 
     function updateDisplay() {
         display.textContent = current;
         expression.textContent = storedExpression;
-        memoryIndicator.hidden = memory === 0;
+        memoryIndicator.hidden = memory.value === 0;
     }
 
     function formatNumber(number) {
@@ -82,7 +103,10 @@
             return number.toExponential(8);
         }
 
-        const rounded = Number(number.toPrecision(12));
+        // Rounding removes binary artifacts such as 0.30000000000000004.
+        // Large numbers keep 15 digits, so that whole numbers stay exact.
+        const digits = Math.abs(number) >= 1e11 ? 15 : 12;
+        const rounded = Number(number.toPrecision(digits));
 
         return String(rounded);
     }
@@ -92,13 +116,19 @@
        5. INPUT FUNCTIONS
     ======================================== */
 
+    // The next input after a result starts a new calculation.
+    function startNewEntry() {
+
+        if (!justCalculated) return;
+
+        current = "0";
+        storedExpression = "";
+        justCalculated = false;
+    }
+
     function appendNumber(number) {
 
-        if (justCalculated) {
-            current = "0";
-            storedExpression = "";
-            justCalculated = false;
-        }
+        startNewEntry();
 
         if (current === "0") {
             current = number;
@@ -116,13 +146,9 @@
 
     function appendDecimal() {
 
-        if (justCalculated) {
-            current = "0";
-            storedExpression = "";
-            justCalculated = false;
-        }
+        startNewEntry();
 
-        const lastNumber = current.split(/[+\-×÷()]/).pop();
+        const lastNumber = current.split(/[+\-−×÷()]/).pop();
 
         if (!lastNumber.includes(".")) {
             current += ".";
@@ -133,18 +159,15 @@
 
     function appendOperator(operator) {
 
-        if (current === "Error") return;
+        // The result becomes the first number of the next calculation.
+        storedExpression = "";
+        justCalculated = false;
 
-        if (justCalculated) {
-            justCalculated = false;
-        }
-
-        if (/[+\-×÷]$/.test(current)) {
-            current = current.slice(0, -1) + operator;
-
-        } else {
-            current += operator;
-        }
+        // A minus after an operator is the sign of the next number: 6×-2.
+        // Every other operator replaces the one before it.
+        current = operator === "−" && /[+−×÷]-?$/.test(current)
+            ? current.replace(/-?$/, "-")
+            : current.replace(/[+\-−×÷]+$/, "") + operator;
 
         setStatus("Ready");
         updateDisplay();
@@ -166,14 +189,13 @@
 
     function backspace() {
 
-        if (justCalculated || current === "Error") {
+        if (justCalculated) {
             clearAll();
             return;
         }
 
-        current = current.length > 1
-            ? current.slice(0, -1)
-            : "0";
+        // A number such as 1e-7 is removed as a whole, because a part of it is another number.
+        current = current.replace(/[\d.]+e[+-]\d+$|.$/, "") || "0";
 
         if (current === "-") {
             current = "0";
@@ -218,6 +240,17 @@
                 continue;
             }
 
+            if (rest[0] === "π") {
+
+                tokens.push({
+                    type: "number",
+                    value: Math.PI
+                });
+
+                i++;
+                continue;
+            }
+
             const char = normalized[i];
 
             if ("+-*/()".includes(char)) {
@@ -241,6 +274,28 @@
     /* ========================================
        8. EXPRESSION PARSER
     ======================================== */
+
+    // Whole numbers are exact. Other binary numbers carry a small rounding error.
+    function roundingError(number) {
+        return Number.isInteger(number) ? 0 : Math.abs(number) * Number.EPSILON;
+    }
+
+    // Adds a number and tracks the possible rounding error.
+    // A result that is not larger than this error is zero: 0.1 + 0.2 − 0.3 = 0.
+    function addToSum(sum, number) {
+
+        const value = sum.value + number;
+
+        if (!Number.isFinite(value)) {
+            throw new Error("Result is not a finite number.");
+        }
+
+        const error = sum.error + roundingError(number) + roundingError(value);
+
+        return Math.abs(value) <= error
+            ? emptySum
+            : { value, error };
+    }
 
     // Recursive-descent parser.
     // Evaluates arithmetic without using eval().
@@ -318,7 +373,7 @@
 
         function addSub() {
 
-            let value = multiplyDivide();
+            let sum = addToSum(emptySum, multiplyDivide());
 
             while (
                 peek() &&
@@ -329,12 +384,10 @@
 
                 const right = multiplyDivide();
 
-                value = operator === "+"
-                    ? value + right
-                    : value - right;
+                sum = addToSum(sum, operator === "+" ? right : -right);
             }
 
-            return value;
+            return sum.value;
         }
 
 
@@ -358,13 +411,16 @@
 
     function calculate() {
 
+        // Pressing equals again keeps the finished calculation as it is.
+        if (justCalculated) return;
+
         try {
 
             const original = current;
 
             const result = formatNumber(evaluate(current));
 
-            storedExpression = original + " =";
+            storedExpression = formatExpression(original) + " =";
 
             current = result;
             justCalculated = true;
@@ -385,7 +441,7 @@
 
         } catch (error) {
 
-            setStatus(error.message || "Unable to calculate.");
+            setStatus(error.message || "Unable to calculate.", true);
         }
     }
 
@@ -393,6 +449,18 @@
     /* ========================================
        10. SCIENTIFIC FUNCTIONS
     ======================================== */
+
+    const functionLabels = {
+        sin: input => `sin(${input}°)`,
+        cos: input => `cos(${input}°)`,
+        tan: input => `tan(${input}°)`,
+        log: input => `log(${input})`,
+        ln: input => `ln(${input})`,
+        sqrt: input => `√(${input})`,
+        square: input => `(${input})²`,
+        cube: input => `(${input})³`,
+        reciprocal: input => `1 ÷ (${input})`
+    };
 
     function applyFunction(name) {
 
@@ -402,25 +470,24 @@
 
             if (name === "pi") {
 
-                if (justCalculated) {
-                    current = "0";
-                    justCalculated = false;
+                startNewEntry();
+
+                // After a complete value, pi multiplies it: 2 and pi give 2×π.
+                if (current === "0") {
+                    current = "π";
+
+                } else {
+                    current += /[\d.)π]$/.test(current) ? "×π" : "π";
                 }
 
-                current = current === "0"
-                    ? String(Math.PI)
-                    : current + String(Math.PI);
-
+                setStatus("Ready");
                 updateDisplay();
                 return;
             }
 
             if (name === "open-paren" || name === "close-paren") {
 
-                if (justCalculated) {
-                    current = "0";
-                    justCalculated = false;
-                }
+                startNewEntry();
 
                 if (name === "open-paren") {
                     current = current === "0"
@@ -431,13 +498,14 @@
                     current += ")";
                 }
 
+                setStatus("Ready");
                 updateDisplay();
                 return;
             }
 
             value = evaluate(current);
 
-            const angle = value * Math.PI / 180;
+            const angle = (value % 360) * Math.PI / 180;
 
             switch (name) {
 
@@ -514,9 +582,15 @@
                     return;
             }
 
-            storedExpression = name + "(" + current + ")";
+            // sin(180°) and cos(90°) are exactly zero, but binary numbers leave a tiny remainder.
+            if (["sin", "cos", "tan"].includes(name) && Math.abs(angle) > 1 && Math.abs(value) < 1e-15) {
+                value = 0;
+            }
+
+            const label = functionLabels[name](formatExpression(current));
 
             current = formatNumber(value);
+            storedExpression = label + " =";
             justCalculated = true;
 
             setStatus("Scientific function applied");
@@ -525,7 +599,7 @@
 
         } catch (error) {
 
-            setStatus(error.message || "Invalid operation.");
+            setStatus(error.message || "Invalid operation.", true);
         }
     }
 
@@ -538,8 +612,11 @@
 
         try {
 
+            const original = current;
+
             current = formatNumber(evaluate(current) / 100);
 
+            storedExpression = `(${formatExpression(original)}) ÷ 100 =`;
             justCalculated = true;
 
             setStatus("Percentage applied");
@@ -548,7 +625,7 @@
 
         } catch (error) {
 
-            setStatus(error.message);
+            setStatus(error.message, true);
         }
     }
 
@@ -557,23 +634,49 @@
        12. CHANGE SIGN
     ======================================== */
 
+    // Finds where the last number, or the last group in parentheses, begins.
+    function findLastValueStart() {
+
+        if (!current.endsWith(")")) {
+            return current.search(/(?:(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|π)$/);
+        }
+
+        let depth = 0;
+
+        for (let i = current.length - 1; i >= 0; i--) {
+
+            if (current[i] === ")") depth++;
+            if (current[i] === "(") depth--;
+            if (depth === 0) return i;
+        }
+
+        return -1;
+    }
+
+    // Changes the sign of the last value: 5+3 becomes 5+-3.
+    // A sign is "-". The subtraction operator is "−".
     function changeSign() {
 
-        if (current === "0" || current === "Error") {
+        const start = findLastValueStart();
+
+        if (current === "0" || start === -1) {
             return;
         }
 
+        const before = current.slice(0, start);
+        const value = current.slice(start);
+
+        // Without an operator before the value, the sign would become a subtraction.
+        if (/[\d.)π]$/.test(before)) {
+            return;
+        }
+
+        current = before.endsWith("-")
+            ? before.slice(0, -1) + value
+            : before + "-" + value;
+
         if (justCalculated) {
-
-            current = formatNumber(-Number(current));
-
-        } else if (current.startsWith("-")) {
-
-            current = current.slice(1);
-
-        } else {
-
-            current = "-" + current;
+            storedExpression = "";
         }
 
         updateDisplay();
@@ -589,33 +692,44 @@
         try {
 
             if (action === "memory-clear") {
-                memory = 0;
+                memory = emptySum;
             }
 
             if (action === "memory-recall") {
-                current = formatNumber(memory);
-                justCalculated = true;
+
+                const recalled = formatNumber(memory.value);
+
+                // After an operator, memory is the next number of the calculation.
+                if (!justCalculated && /[+\-−×÷(]$/.test(current)) {
+                    current += recalled;
+
+                } else {
+                    current = recalled;
+                    storedExpression = "";
+                    justCalculated = true;
+                }
             }
 
             if (action === "memory-add") {
-                memory += evaluate(current);
+                memory = addToSum(memory, evaluate(current));
             }
 
             if (action === "memory-subtract") {
-                memory -= evaluate(current);
+                memory = addToSum(memory, -evaluate(current));
             }
 
-            setStatus(
-                action === "memory-clear"
-                    ? "Memory cleared"
-                    : "Memory updated"
-            );
+            const messages = {
+                "memory-clear": "Memory cleared",
+                "memory-recall": "Memory recalled"
+            };
+
+            setStatus(messages[action] || "Memory updated");
 
             updateDisplay();
 
         } catch (error) {
 
-            setStatus(error.message);
+            setStatus(error.message, true);
         }
     }
 
@@ -626,19 +740,10 @@
 
     function renderHistory() {
 
-        historyList.innerHTML = "";
+        historyList.replaceChildren();
 
-        if (!history.length) {
-
-            const empty = document.createElement("p");
-
-            empty.className = "empty-history";
-            empty.textContent = "Your calculations will appear here.";
-
-            historyList.appendChild(empty);
-
-            return;
-        }
+        emptyHistory.hidden = history.length > 0;
+        clearHistoryButton.hidden = history.length === 0;
 
         history.forEach((item) => {
 
@@ -650,7 +755,7 @@
             const equation = document.createElement("span");
 
             equation.className = "history-equation";
-            equation.textContent = item.equation + " =";
+            equation.textContent = formatExpression(item.equation) + " =";
 
             const result = document.createElement("span");
 
@@ -662,7 +767,7 @@
             button.addEventListener("click", () => {
 
                 current = item.result;
-                storedExpression = item.equation + " =";
+                storedExpression = formatExpression(item.equation) + " =";
 
                 justCalculated = true;
 
@@ -800,21 +905,32 @@
        20. MODE SWITCHING
     ======================================== */
 
-    document.querySelectorAll(".mode-button").forEach(button => {
+    function isCalculatorMode() {
+        return mode === "basic" || mode === "scientific";
+    }
+
+    document.querySelectorAll("[data-mode]").forEach(button => {
 
         button.addEventListener("click", () => {
 
             mode = button.dataset.mode;
 
-            document.querySelectorAll(".mode-button").forEach(item => {
+            document.querySelectorAll("[data-mode]").forEach(item => {
 
                 item.classList.toggle(
                     "active",
                     item === button
                 );
 
+                item.setAttribute(
+                    "aria-pressed",
+                    String(item === button)
+                );
+
             });
 
+            calculatorLayout.hidden = !isCalculatorMode();
+            converter.hidden = mode !== "converter";
             scientificKeys.hidden = mode !== "scientific";
 
             modeLabel.textContent = mode === "scientific"
@@ -830,7 +946,7 @@
        21. CLEAR HISTORY
     ======================================== */
 
-    document.getElementById("clearHistory").addEventListener("click", () => {
+    clearHistoryButton.addEventListener("click", () => {
 
         history = [];
 
@@ -855,7 +971,7 @@
 
         } catch (_) {
 
-            setStatus("Copy is unavailable in this browser context.");
+            setStatus("Copy is unavailable in this browser context.", true);
         }
 
     });
@@ -865,9 +981,24 @@
        23. KEYBOARD SUPPORT
     ======================================== */
 
+    // A mouse click does not move the focus to a key, so Enter still calculates afterwards.
+    document.querySelector(".app-shell").addEventListener("mousedown", event => {
+
+        if (event.target.closest("button, a")) {
+            event.preventDefault();
+        }
+
+    });
+
     document.addEventListener("keydown", event => {
 
-        if (event.ctrlKey || event.metaKey || event.altKey) {
+        // In the converter mode, keys belong to the fields.
+        if (!isCalculatorMode() || event.ctrlKey || event.metaKey || event.altKey) {
+            return;
+        }
+
+        // Enter activates a button or link that was reached with the Tab key.
+        if (event.key === "Enter" && event.target.closest("button, a")) {
             return;
         }
 

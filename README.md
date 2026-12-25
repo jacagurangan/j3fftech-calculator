@@ -1,20 +1,24 @@
 # J3FFTECH Smart Calculator
 
-A responsive calculator project developed by **J3FFTECH**, built using HTML, CSS, and vanilla JavaScript, with PHP-compatible local hosting.
+A responsive calculator project developed by **J3FFTECH**, built using HTML, CSS, and vanilla JavaScript.
 
-Calculations run entirely in the browser. No database or PHP backend is required.
+All calculations and conversions run in the browser. No database, PHP backend or API key is required. The Money converter loads exchange rates from ExchangeRate-API. The entered amounts are never sent.
 
 ## Features
 
 - Basic arithmetic: addition, subtraction, multiplication, and division
 - Scientific mode: sin, cos, tan (degrees), log, ln, square root, square, cube, reciprocal, pi, and parentheses
+- Converter for measurements: length, weight, temperature, area, volume, speed, time and digital storage
+- Separate US and Imperial volume units, and decimal and binary storage units
+- Converter for money with all currencies of the rate service, saved rates for offline conversion and the time of the last update
+- Two-way conversion: both number fields can be edited, and the value of one unit is always shown
 - Keyboard input
 - Calculation history saved in browser local storage
 - Memory controls: MC, MR, M+, M-
-- Percentage and sign toggle
+- Percentage of the whole expression, and sign toggle for the last number
 - Copy result
 - Responsive layout
-- Dark and light themes
+- Black and green design
 - Restricted recursive-descent arithmetic parser instead of `eval()`
 
 ## ⚙️ How It Works
@@ -95,19 +99,19 @@ This allows users to revisit previous calculations even after refreshing the pag
 
 ### 7. Calculator Modes
 
-The application provides two modes:
+The application provides three modes:
 
 - **Basic Mode** – For everyday mathematical calculations.
 - **Scientific Mode** – For more advanced mathematical operations.
-
-The interface also supports theme switching.
+- **Converter Mode** – Converts as you type, in both directions. It has two parts:
+  - **Measurements** – Eight categories. All factors are in `assets/js/converter.js`.
+  - **Money** – Uses the daily rates of [ExchangeRate-API](https://www.exchangerate-api.com). One request loads all rates. They are saved in the browser until the next scheduled update. Rates are indicative, and actual bank and remittance rates may differ.
 
 ## 🛠️ Technologies Used
 
 - HTML5
 - CSS3
 - JavaScript (Vanilla JavaScript)
-- PHP-compatible local hosting
 - Browser Local Storage
 
 ## 🚀 Run on XAMPP
@@ -120,7 +124,7 @@ No MySQL database is required.
 
 ## 📝 Notes
 
-- Calculation history and theme preference are stored in the current browser using local storage.
+- Calculation history is stored in the current browser using local storage.
 - Trigonometric functions use degrees.
 - The calculator uses a restricted parser rather than JavaScript's `eval()`.
 - This is a portfolio/demo calculator, not a certified financial or scientific instrument.
